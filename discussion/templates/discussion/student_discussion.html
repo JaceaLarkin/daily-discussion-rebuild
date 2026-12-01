@@ -1,0 +1,38 @@
+<!doctype html>
+{% load discussion_formatting %}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ assignment.discussion.title }} — Daily Discussion</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;background:#f3f6fb;color:#172033;margin:0}main{max-width:760px;margin:6vh auto;padding:32px;background:#fff;border-radius:14px;box-shadow:0 8px 32px #19345a18}h1{margin-top:0}label{font-weight:650}textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px}button{margin-top:14px;padding:11px 18px;border:0;border-radius:7px;background:#155eef;color:#fff;font:inherit;font-weight:650;cursor:pointer}.entry{padding:16px;margin:12px 0;background:#f3f6fb;border-radius:9px}.notice{padding:12px 14px;background:#fff4d6;border-radius:7px}.errorlist{color:#a12622}a{color:#155eef}.meta{color:#536174;font-size:.94rem}</style></head>
+<body><main>
+<p><a href="{% url 'home' %}">← Back to discussions</a></p>
+{% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}
+<h1>{{ assignment.discussion.title }}</h1>
+<p class="meta">{{ assignment.classroom.name }} · {{ assignment.discussion_date }}</p>
+{% if prompt_was_edited %}<p class="meta">The teacher edited this discussion prompt.</p>{% endif %}
+{% if assignment.discussion.content %}<section>{{ assignment.discussion.content|markdown }}</section>{% endif %}
+
+{% if own_post %}
+  <h2>Your response</h2>
+  <div class="entry">
+    {% if own_post.is_removed %}<p>This response was hidden by a teacher. You can still view classmates' responses because your initial submission was recorded.</p>
+    {% else %}{{ own_post.content|markdown }}{% if own_post.edited_at %}<p class="meta">Edited · <a href="{% url 'post_history' assignment.pk own_post.pk %}">View history</a></p>{% endif %}{% if own_post.submission_was_late %}<p class="meta">Submitted late</p>{% endif %}
+      {% if can_edit %}<p><a href="{% url 'edit_post' assignment.pk own_post.pk %}">Edit your response</a></p>{% else %}<p class="meta">{{ edit_reason }}</p>{% endif %}
+    {% endif %}
+  </div>
+  <h2>Classmate responses</h2>
+  {% if classmate_posts %}{% for post in classmate_posts %}<article class="entry">
+    <strong>{{ post.author.get_full_name|default:post.author.email }}</strong>
+    <div>{{ post.content|markdown }}</div>
+    {% if post.edited_at %}<p class="meta">Edited</p>{% endif %}
+    {% for reply in post.replies.all %}<div class="entry"><strong>{{ reply.author.get_full_name|default:reply.author.email }}</strong>{{ reply.content|markdown }}{% if reply.edited_at %}<p class="meta">Edited</p>{% endif %}{% if reply.author_id == request.user.id %}<p><a href="{% url 'edit_post' assignment.pk reply.pk %}">Edit your reply</a> · <a href="{% url 'post_history' assignment.pk reply.pk %}">View history</a></p>{% endif %}</div>{% endfor %}
+    {% if can_reply %}<form method="post" action="{% url 'reply_to_post' assignment.pk post.pk %}">{% csrf_token %}<label for="reply-{{ post.pk }}">Reply</label><textarea id="reply-{{ post.pk }}" name="content" rows="3" required></textarea><button type="submit">Post reply</button></form>{% endif %}
+  </article>{% endfor %}{% else %}<p>No classmate responses are available yet.</p>{% endif %}
+  {% if not can_reply and assignment.replies_enabled and edit_reason %}<p class="meta">{{ edit_reason }}</p>{% endif %}
+{% elif can_submit %}
+  <h2>Your initial response</h2>
+  {% if is_late %}<p class="notice">Late responses are being marked.</p>{% endif %}
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Submit response</button></form>
+  <p class="meta">Classmate responses stay hidden until you submit your own response.</p>
+{% else %}
+  <p class="notice">{{ blocked_reason }} Your classmates' responses stay hidden until you submit a qualifying initial response.</p>
+{% endif %}
+</main></body></html>

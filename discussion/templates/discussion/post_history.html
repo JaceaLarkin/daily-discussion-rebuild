@@ -1,0 +1,8 @@
+<!doctype html>
+{% load discussion_formatting %}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Response history — {{ assignment.discussion.title }}</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;background:#f3f6fb;color:#172033;margin:0}main{max-width:760px;margin:7vh auto;padding:32px;background:#fff;border-radius:14px;box-shadow:0 8px 32px #19345a18}h1{margin-top:0}.entry{padding:16px;margin:12px 0;background:#f3f6fb;border-radius:9px}.meta{color:#536174;font-size:.94rem}a{color:#155eef}</style></head>
+<body><main><p><a href="{% url 'student_discussion' assignment.pk %}">← Back to discussion</a></p><h1>Version history</h1>
+<p>{{ assignment.discussion.title }}{% if post.parent_post_id %} · Reply{% else %} · Your response{% endif %}</p>
+{% for version in versions %}<article class="entry"><h2>Version {{ version.version_number }}</h2><p class="meta">{{ version.recorded_at }}{% if version.is_initial_submission %} · Initial submission{% else %} · Edit{% endif %}</p><div>{{ version.content|markdown }}</div></article>{% endfor %}
+</main></body></html>

@@ -20,13 +20,20 @@
     {% if request.user.is_authenticated %}
       <p>Signed in as <strong>{{ request.user.get_full_name|default:request.user.email }}</strong> ({{ request.user.get_role_display }}).</p>
       {% if request.user.role == "teacher" %}
-        <h2>Your discussions</h2>
-        {% if discussions %}<ul>{% for discussion in discussions %}<li><strong>{{ discussion.title }}</strong> — {{ discussion.get_status_display }}{% if discussion.assignments.all %}<ul>{% for assignment in discussion.assignments.all %}<li>{{ assignment.classroom.name }} · {{ assignment.discussion_date }}</li>{% endfor %}</ul>{% endif %}</li>{% endfor %}</ul>{% else %}<p>You have not created any discussions yet.</p>{% endif %}
+        <h2>Current and past discussions</h2>
+        {% include "discussion/teacher_assignment_list.html" with page_obj=current_past_page page_param="current_page" %}
+        <h2>Upcoming discussions</h2>
+        {% include "discussion/teacher_assignment_list.html" with page_obj=upcoming_page page_param="upcoming_page" %}
+        <h2>Drafts</h2>
+        {% if drafts_page.paginator.count %}<ul>{% for discussion in drafts_page %}<li><strong>{{ discussion.title }}</strong> · <a href="{% url 'edit_discussion' discussion.pk %}">Edit / schedule</a> · <a href="{% url 'duplicate_discussion' discussion.pk %}">Duplicate</a></li>{% endfor %}</ul>{% else %}<p>No drafts.</p>{% endif %}
+        {% if drafts_page.has_other_pages %}<nav>{% if drafts_page.has_previous %}<a href="?drafts_page={{ drafts_page.previous_page_number }}">Previous drafts</a>{% endif %} Page {{ drafts_page.number }} of {{ drafts_page.paginator.num_pages }} {% if drafts_page.has_next %}<a href="?drafts_page={{ drafts_page.next_page_number }}">Next drafts</a>{% endif %}</nav>{% endif %}
         <a class="button" href="{% url 'create_discussion' %}">Create a discussion</a>
         <h2>Your classes</h2>
         {% if classrooms %}<ul>{% for classroom in classrooms %}<li><a href="{% url 'manage_class' classroom.pk %}">{{ classroom.name }}</a> — join code <strong>{{ classroom.join_code }}</strong> ({% if classroom.is_active %}active{% else %}inactive{% endif %})</li>{% endfor %}</ul>{% else %}<p>You have not created any classes yet.</p>{% endif %}
         <a class="button" href="{% url 'create_class' %}">Create a class</a>
       {% else %}
+        <h2>Discussions</h2>
+        {% if student_assignments %}<ul>{% for assignment in student_assignments %}<li><a href="{% url 'student_discussion' assignment.pk %}">{{ assignment.discussion.title }}</a> — {{ assignment.classroom.name }} · {{ assignment.discussion_date }} · {% if assignment.has_responded %}Completed{% else %}Needs your response{% endif %}</li>{% endfor %}</ul>{% else %}<p>No discussions are visible for your classes right now.</p>{% endif %}
         <h2>Your classes</h2>
         {% if memberships %}<ul>{% for membership in memberships %}<li>{{ membership.classroom.name }} — {{ membership.classroom.owner.get_full_name|default:membership.classroom.owner.email }}</li>{% endfor %}</ul>{% else %}<p>You have not joined a class yet.</p>{% endif %}
         <a class="button" href="{% url 'join_class' %}">Join a class</a>

@@ -4,9 +4,13 @@ A Python web application for classroom daily discussions. This repository is bei
 
 ## Current status
 
-- Requirements copied to `docs/requirements.md`.
-- Initial architecture and implementation milestones are documented in `docs/`.
-- Django project scaffold and first data-model migration are initialized; sign-in and application workflows are not implemented yet.
+- Microsoft sign-in scaffold and server-side role checks are implemented. A school Entra app registration is still required to use Microsoft sign-in.
+- Teachers can create/manage classes; draft, schedule, edit, duplicate, activate, and close discussions; review/moderate posts; inspect histories; and export participation.
+- Students can join classes, submit/edit a response, view classmates' posts after submitting, reply, and inspect their own response history.
+- Prompts and responses support safe Markdown formatting, including links, URL-based images, lists, tables, and code blocks.
+- Markdown raw HTML is escaped and rendered HTML is sanitized before display. Uploaded image files and a visual editor are not implemented.
+- Reply notifications use Django's console mailer locally, so messages appear in the runserver terminal rather than being sent to inboxes.
+- The current development status and manual verification steps are in `docs/development-plan.md` and `docs/development-log.md`.
 
 ## Planned technology
 
@@ -23,12 +27,16 @@ Create and activate a virtual environment, install the pinned requirements, and 
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py createsuperuser
 python manage.py runserver
 ```
 
+The `createsuperuser` account is a local development teacher account for Django admin. It uses the email and password entered in the terminal. The password is not your Microsoft password. Sign in at `http://127.0.0.1:8000/admin/`, then open `http://127.0.0.1:8000/` in the same browser to use teacher pages.
+
 Microsoft sign-in uses the authorization-code flow. It requires a Microsoft Entra app registration with the redirect URI `http://127.0.0.1:8000/auth/callback/`. Set `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, and `MICROSOFT_TENANT_ID` in the environment before starting Django. Keep the secret out of source files. New Microsoft accounts start as students; an authorized teacher/admin must assign teacher roles in Django admin.
 
-The initial migration creates the custom user model. Run `python manage.py migrate` before creating a local Django admin superuser. Normal teacher and student accounts will be created by verified Microsoft sign-in and will not use local passwords.
+Normal teacher and student accounts are created through verified Microsoft sign-in and do not use local passwords. Without Entra app credentials, student sign-in and student workflow verification are unavailable.
 
 ## Development approach
 

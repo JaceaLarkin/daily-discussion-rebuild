@@ -32,7 +32,11 @@ class DiscussionCreateForm(forms.ModelForm):
         widget=forms.CheckboxSelectMultiple, label="Assign to classes",
     )
     discussion_date = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
-    visible_at = forms.DateTimeField(required=False, widget=forms.DateTimeInput(attrs={"type": "datetime-local"}))
+    visible_at = forms.DateTimeField(
+        required=False,
+        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}),
+        help_text="If left blank, the discussion becomes visible at midnight on its discussion date.",
+    )
     submissions_open_at = forms.DateTimeField(required=False, widget=forms.DateTimeInput(attrs={"type": "datetime-local"}))
     submissions_close_at = forms.DateTimeField(required=False, widget=forms.DateTimeInput(attrs={"type": "datetime-local"}))
     late_policy = forms.ChoiceField(choices=(
@@ -45,11 +49,12 @@ class DiscussionCreateForm(forms.ModelForm):
     class Meta:
         model = Discussion
         fields = ["title", "content"]
-        widgets = {"content": forms.Textarea(attrs={"rows": 6, "placeholder": "Write the discussion prompt"})}
+        widgets = {"content": forms.Textarea(attrs={"rows": 8, "placeholder": "Write a Markdown discussion prompt"})}
 
     def __init__(self, *args, teacher, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["classrooms"].queryset = Classroom.objects.filter(owner=teacher, is_active=True)
+        self.fields["content"].help_text = "Markdown supports links, images, lists, headings, inline code, and fenced code blocks."
 
     def clean(self):
         cleaned = super().clean()
@@ -67,3 +72,34 @@ class DiscussionCreateForm(forms.ModelForm):
             if opens and closes and closes < opens:
                 self.add_error("submissions_close_at", "Submissions cannot close before they open.")
         return cleaned
+
+
+class DiscussionEditForm(forms.ModelForm):
+    class Meta:
+        model = Discussion
+        fields = ["title", "content"]
+        widgets = {"content": forms.Textarea(attrs={"rows": 7})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["content"].help_text = "Markdown supports links, images, lists, headings, inline code, and fenced code blocks."
+
+
+class InitialResponseForm(forms.Form):
+    content = forms.CharField(
+        label="Your response",
+        strip=True,
+        widget=forms.Textarea(attrs={"rows": 7, "placeholder": "Write your own response before viewing classmates' work."}),
+        help_text="Markdown formatting is allowed. Your answer is saved as a versioned response.",
+        error_messages={"required": "Write a response before submitting."},
+    )
+
+
+class PostContentForm(forms.Form):
+    content = forms.CharField(
+        label="Response text",
+        strip=True,
+        widget=forms.Textarea(attrs={"rows": 5}),
+        help_text="Markdown formatting is allowed.",
+        error_messages={"required": "Response text cannot be empty."},
+    )

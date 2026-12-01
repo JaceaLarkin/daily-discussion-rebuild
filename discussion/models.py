@@ -119,7 +119,7 @@ class Discussion(models.Model):
         CLOSED = "closed", "Closed"
 
     title = models.CharField(max_length=200)
-    content = models.TextField(blank=True, help_text="Rich-text prompt. Sanitize before displaying user-authored HTML.")
+    content = models.TextField(blank=True, help_text="Markdown prompt. Render and sanitize before displaying it.")
     created_by = models.ForeignKey(User, on_delete=models.PROTECT, related_name="created_discussions")
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.DRAFT)
     created_at = models.DateTimeField(default=timezone.now, editable=False)

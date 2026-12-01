@@ -32,8 +32,8 @@ The server maps the verified Microsoft identity to a local Django user record an
 5. Validate non-empty content after trimming whitespace.
 6. Sanitize rich text before displaying it. Store moderation removals as soft deletions so teachers can review history.
 
-The initial response and each edit must be saved with a corresponding `PostVersion` in one database transaction. The post tables exist in this milestone; the submission/edit service that creates versions will be added with the student-response milestone.
+The initial response and each edit are saved with a corresponding `PostVersion` in one database transaction. Student views withhold classmates' responses until the student has submitted an initial response. Prompt and post content are rendered as escaped text; rich-text editing is not enabled yet.
 
 ## Build boundaries
 
-Start with a working project shell and a clear data model. Add Microsoft identity only after deciding where the required application registration will live. Build student and teacher workflows separately and verify each access rule before moving to the next feature. Email and real-time updates come after the core discussion workflow.
+The project now includes server-rendered teacher and student workflows. Markdown is rendered with Mistune's safe defaults and sanitized with `nh3` before display; raw user HTML is not trusted. Microsoft identity still requires a school Entra app registration and credentials. Email notifications use a console backend during local development. Real-time updates remain a stretch goal after the access rules are manually verified.

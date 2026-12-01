@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Edit response — {{ assignment.discussion.title }}</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;background:#f3f6fb;color:#172033;margin:0}main{max-width:680px;margin:8vh auto;padding:32px;background:#fff;border-radius:14px;box-shadow:0 8px 32px #19345a18}h1{margin-top:0}textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px}button{margin-top:14px;padding:11px 18px;border:0;border-radius:7px;background:#155eef;color:#fff;font:inherit;font-weight:650;cursor:pointer}.errorlist{color:#a12622}a{color:#155eef}</style></head>
+<body><main><p><a href="{% url 'student_discussion' assignment.pk %}">← Back to discussion</a></p><h1>Edit your response</h1>
+<p>Your earlier versions are preserved in the history.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save edit</button></form>
+<p><a href="{% url 'post_history' assignment.pk post.pk %}">View version history</a></p></main></body></html>

@@ -1,0 +1,28 @@
+<!doctype html>
+{% load discussion_formatting %}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Review responses — {{ assignment.discussion.title }}</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;background:#f3f6fb;color:#172033;margin:0}main{max-width:900px;margin:5vh auto;padding:32px;background:#fff;border-radius:14px;box-shadow:0 8px 32px #19345a18}h1{margin-top:0}.entry{padding:16px;margin:12px 0;background:#f3f6fb;border-radius:9px}.reply{margin:12px 0 0 24px;padding:12px;background:#fff;border-left:3px solid #b7c8e6}.meta{color:#536174;font-size:.94rem}.notice{padding:12px 14px;background:#fff4d6;border-radius:7px}button{padding:7px 11px;border:0;border-radius:6px;background:#a12622;color:white;font:inherit;cursor:pointer}a{color:#155eef}table{width:100%;border-collapse:collapse}td,th{text-align:left;border-bottom:1px solid #e5eaf2;padding:8px}</style></head>
+<body><main><p><a href="{% url 'home' %}">← Back to teacher dashboard</a></p>
+{% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}
+<h1>{{ assignment.discussion.title }}</h1><p>{{ assignment.classroom.name }} · {{ assignment.discussion_date }} · {{ assignment.discussion.get_status_display }} · <a href="{% url 'edit_discussion' assignment.discussion.pk %}">Edit prompt</a></p>
+<details><summary>Prompt version history ({{ prompt_versions|length }} versions)</summary>{% for version in prompt_versions %}<article class="entry"><strong>Version {{ version.version_number }}</strong><p class="meta">{{ version.recorded_at }}</p><h3>{{ version.title }}</h3><div>{{ version.content|markdown }}</div></article>{% endfor %}</details>
+<p><a href="{% url 'participation_csv' assignment.pk %}">Download participation CSV</a></p>
+<h2>Participation: {{ responder_count }} of {{ memberships|length }} active students responded</h2>
+<table><thead><tr><th>Student</th><th>Response</th></tr></thead><tbody>
+{% for membership in memberships %}<tr><td>{{ membership.student.get_full_name|default:membership.student.email }}</td><td>{% if membership.student_id in responded_ids %}Yes{% else %}No{% endif %}</td></tr>{% endfor %}
+</tbody></table>
+<h2>Responses and replies</h2>
+{% for post in initial_posts %}<article class="entry">
+  <strong>{{ post.author.get_full_name|default:post.author.email }}</strong>
+  <p class="meta">Submitted {{ post.created_at }} · {{ post.content|length }} characters{% if post.edited_at %} · Edited{% endif %}{% if post.submission_was_late %} · Late{% endif %}</p>
+  <div>{{ post.content|markdown }}</div>
+  <p><a href="{% url 'teacher_post_history' assignment.pk post.pk %}">View response history</a></p>
+  {% if post.is_removed %}<p class="notice">Hidden at {{ post.removed_at }} by {{ post.removed_by }}{% if post.moderation_note %}: {{ post.moderation_note }}{% endif %}</p>{% endif %}
+  <form method="post" action="{% url 'moderate_post' assignment.pk post.pk %}">{% csrf_token %}{% if post.is_removed %}<input type="hidden" name="action" value="restore"><button type="submit">Restore response</button>{% else %}<input type="hidden" name="action" value="hide"><label>Teacher note <input name="moderation_note" maxlength="500"></label> <button type="submit">Hide response</button>{% endif %}</form>
+  {% for reply in post.replies.all %}<section class="reply"><strong>{{ reply.author.get_full_name|default:reply.author.email }}</strong><p class="meta">Submitted {{ reply.created_at }} · {{ reply.content|length }} characters{% if reply.edited_at %} · Edited{% endif %}{% if reply.submission_was_late %} · Late{% endif %}</p><div>{{ reply.content|markdown }}</div>
+    <p><a href="{% url 'teacher_post_history' assignment.pk reply.pk %}">View reply history</a></p>
+    {% if reply.is_removed %}<p class="notice">Hidden at {{ reply.removed_at }} by {{ reply.removed_by }}{% if reply.moderation_note %}: {{ reply.moderation_note }}{% endif %}</p>{% endif %}
+    <form method="post" action="{% url 'moderate_post' assignment.pk reply.pk %}">{% csrf_token %}{% if reply.is_removed %}<input type="hidden" name="action" value="restore"><button type="submit">Restore reply</button>{% else %}<input type="hidden" name="action" value="hide"><label>Teacher note <input name="moderation_note" maxlength="500"></label> <button type="submit">Hide reply</button>{% endif %}</form>
+  </section>{% endfor %}
+</article>{% empty %}<p>No students have responded yet.</p>{% endfor %}
+</main></body></html>
