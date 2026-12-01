@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daily Discussion</title>
+  <style>
+    body { margin: 0; background: #f3f6fb; color: #172033; font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 680px; margin: 12vh auto; padding: 36px; background: white; border-radius: 14px; box-shadow: 0 8px 32px #19345a18; }
+    h1 { margin-top: 0; }
+    a.button { display: inline-block; padding: 11px 18px; border-radius: 7px; background: #155eef; color: white; text-decoration: none; font-weight: 650; }
+    li { margin: 10px 0; }
+    .notice { padding: 12px 14px; background: #fff4d6; border-radius: 7px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Daily Discussion</h1>
+    {% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}
+    {% if request.user.is_authenticated %}
+      <p>Signed in as <strong>{{ request.user.get_full_name|default:request.user.email }}</strong> ({{ request.user.get_role_display }}).</p>
+      {% if request.user.role == "teacher" %}
+        <h2>Your discussions</h2>
+        {% if discussions %}<ul>{% for discussion in discussions %}<li><strong>{{ discussion.title }}</strong> — {{ discussion.get_status_display }}{% if discussion.assignments.all %}<ul>{% for assignment in discussion.assignments.all %}<li>{{ assignment.classroom.name }} · {{ assignment.discussion_date }}</li>{% endfor %}</ul>{% endif %}</li>{% endfor %}</ul>{% else %}<p>You have not created any discussions yet.</p>{% endif %}
+        <a class="button" href="{% url 'create_discussion' %}">Create a discussion</a>
+        <h2>Your classes</h2>
+        {% if classrooms %}<ul>{% for classroom in classrooms %}<li><a href="{% url 'manage_class' classroom.pk %}">{{ classroom.name }}</a> — join code <strong>{{ classroom.join_code }}</strong> ({% if classroom.is_active %}active{% else %}inactive{% endif %})</li>{% endfor %}</ul>{% else %}<p>You have not created any classes yet.</p>{% endif %}
+        <a class="button" href="{% url 'create_class' %}">Create a class</a>
+      {% else %}
+        <h2>Your classes</h2>
+        {% if memberships %}<ul>{% for membership in memberships %}<li>{{ membership.classroom.name }} — {{ membership.classroom.owner.get_full_name|default:membership.classroom.owner.email }}</li>{% endfor %}</ul>{% else %}<p>You have not joined a class yet.</p>{% endif %}
+        <a class="button" href="{% url 'join_class' %}">Join a class</a>
+      {% endif %}
+      <a class="button" href="{% url 'logout' %}">Sign out</a>
+    {% else %}
+      <p>Sign in with your school Microsoft account to continue.</p>
+      {% if setup_message %}<p class="notice">{{ setup_message }}</p>{% endif %}
+      {% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}
+      <a class="button" href="{% url 'microsoft_login' %}">Sign in with Microsoft</a>
+    {% endif %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Create a discussion — Daily Discussion</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;background:#f3f6fb;color:#172033;margin:0}main{max-width:720px;margin:6vh auto;padding:32px;background:#fff;border-radius:14px;box-shadow:0 8px 32px #19345a18}h1{margin-top:0}label{font-weight:650}input[type=text],input[type=date],input[type=datetime-local],textarea,select{font:inherit;padding:9px;max-width:100%;box-sizing:border-box}textarea{width:100%}button{margin-top:18px;padding:11px 18px;border:0;border-radius:7px;background:#155eef;color:white;font:inherit;font-weight:650;cursor:pointer}.errorlist{color:#a12622}a{color:#155eef}.help{color:#536174;font-size:.94rem}</style></head>
+<body><main><h1>Create a discussion</h1>
+<p class="help">Save a draft to finish later, or schedule it for selected active classes. Times are interpreted in the app's configured timezone.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save discussion</button></form>
+<p><a href="{% url 'home' %}">Back to home</a></p></main></body></html>
