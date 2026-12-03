@@ -38,6 +38,18 @@ Microsoft sign-in uses the authorization-code flow. It requires a Microsoft Entr
 
 Normal teacher and student accounts are created through verified Microsoft sign-in and do not use local passwords. Without Entra app credentials, student sign-in and student workflow verification are unavailable.
 
+## Render deployment
+
+Use this only after the school approves the hosting and data-storage plan. Render's free PostgreSQL databases expire after 30 days, so use an approved persistent database for real class records.
+
+1. Push the project to its GitHub repository.
+2. In Render, create a PostgreSQL database using the plan approved by the school.
+3. Create a Python web service connected to the repository. Set the build command to `bash ./build.sh` and the start command to `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`.
+4. Add `DATABASE_URL` from the Render database, generate a `DJANGO_SECRET_KEY`, and set `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, and `MICROSOFT_TENANT_ID` as environment variables. Do not put these production values in GitHub.
+5. After the first deploy, copy the service's HTTPS address and set `MICROSOFT_REDIRECT_URI` to `https://YOUR-SERVICE.onrender.com/auth/callback/`. Add that exact URL as a **Web** redirect URI in the Microsoft Entra app registration, then redeploy.
+
+Render automatically provides the hostname used by `ALLOWED_HOSTS`. Production mode turns off Django debug pages, requires the secret key and database URL, enables HTTPS-aware security settings, and serves static files through WhiteNoise. An authorized admin account must be provisioned in the deployed database before assigning teacher roles.
+
 ## Development approach
 
 Read `docs/requirements.md`, `docs/architecture.md`, and `docs/development-plan.md` before implementing a feature. Build one feature at a time and preserve the server-side access rules and response-version history in the requirements.
