@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delete {{ classroom.name }} — Daily Discussion</title>
+  <style>
+    body { margin: 0; background: #f3f6fb; color: #172033; font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 600px; margin: 12vh auto; padding: 32px; background: white; border-radius: 14px; box-shadow: 0 8px 32px #19345a18; }
+    h1 { margin-top: 0; }
+    .warning { padding: 12px 14px; background: #fff4d6; border-radius: 7px; }
+    button, a { display: inline-block; padding: 10px 15px; border: 0; border-radius: 7px; font: inherit; font-weight: 650; text-decoration: none; cursor: pointer; }
+    button { background: #a12622; color: white; }
+    a { background: #e9eef7; color: #172033; margin-left: 8px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Delete {{ classroom.name }}?</h1>
+    <p class="warning">This class is empty. Deleting it is permanent and cannot be undone.</p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit">Yes, delete this class</button>
+      <a href="{% url 'manage_class' classroom.pk %}">Cancel</a>
+    </form>
+  </main>
+</body>
+</html>

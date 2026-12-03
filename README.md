@@ -32,9 +32,9 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-The `createsuperuser` account is a local development teacher account for Django admin. It uses the email and password entered in the terminal. The password is not your Microsoft password. Sign in at `http://127.0.0.1:8000/admin/`, then open `http://127.0.0.1:8000/` in the same browser to use teacher pages.
+The `createsuperuser` account is a local development teacher account for Django admin. It uses the email and password entered in the terminal. The password is not your Microsoft password. Sign in at `http://localhost:8000/admin/`, then open `http://localhost:8000/` in the same browser to use teacher pages.
 
-Microsoft sign-in uses the authorization-code flow. It requires a Microsoft Entra app registration with the redirect URI `http://127.0.0.1:8000/auth/callback/`. Set `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, and `MICROSOFT_TENANT_ID` in the environment before starting Django. Keep the secret out of source files. New Microsoft accounts start as students; an authorized teacher/admin must assign teacher roles in Django admin.
+Microsoft sign-in uses the authorization-code flow. It requires a Microsoft Entra app registration with the redirect URI `http://localhost:8000/auth/callback/`. Copy `.env.example` to `.env`, then set `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, and `MICROSOFT_TENANT_ID` from the app registration. Keep `.env` private; it is excluded from source control. New Microsoft accounts start as students; an authorized teacher/admin must assign teacher roles in Django admin.
 
 Normal teacher and student accounts are created through verified Microsoft sign-in and do not use local passwords. Without Entra app credentials, student sign-in and student workflow verification are unavailable.
 

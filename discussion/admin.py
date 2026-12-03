@@ -63,6 +63,10 @@ class DiscussionAdmin(admin.ModelAdmin):
     search_fields = ("title", "created_by__email")
     readonly_fields = ("created_at", "updated_at")
 
+    def has_delete_permission(self, request, obj=None):
+        # Discussion deletion is restricted to unassigned drafts in the app workflow.
+        return False
+
 
 @admin.register(DiscussionAssignment)
 class DiscussionAssignmentAdmin(admin.ModelAdmin):

@@ -138,7 +138,7 @@ class Discussion(models.Model):
 
 
 class DiscussionVersion(models.Model):
-    discussion = models.ForeignKey(Discussion, on_delete=models.PROTECT, related_name="versions")
+    discussion = models.ForeignKey(Discussion, on_delete=models.CASCADE, related_name="versions")
     version_number = models.PositiveIntegerField()
     title = models.CharField(max_length=200)
     content = models.TextField(blank=True)

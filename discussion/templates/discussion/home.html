@@ -25,7 +25,7 @@
         <h2>Upcoming discussions</h2>
         {% include "discussion/teacher_assignment_list.html" with page_obj=upcoming_page page_param="upcoming_page" %}
         <h2>Drafts</h2>
-        {% if drafts_page.paginator.count %}<ul>{% for discussion in drafts_page %}<li><strong>{{ discussion.title }}</strong> · <a href="{% url 'edit_discussion' discussion.pk %}">Edit / schedule</a> · <a href="{% url 'duplicate_discussion' discussion.pk %}">Duplicate</a></li>{% endfor %}</ul>{% else %}<p>No drafts.</p>{% endif %}
+        {% if drafts_page.paginator.count %}<ul>{% for discussion in drafts_page %}<li><strong>{{ discussion.title }}</strong> · <a href="{% url 'edit_discussion' discussion.pk %}">Edit / schedule</a> · <a href="{% url 'duplicate_discussion' discussion.pk %}">Duplicate</a> · <a href="{% url 'delete_draft_discussion' discussion.pk %}">Delete</a></li>{% endfor %}</ul>{% else %}<p>No drafts.</p>{% endif %}
         {% if drafts_page.has_other_pages %}<nav>{% if drafts_page.has_previous %}<a href="?drafts_page={{ drafts_page.previous_page_number }}">Previous drafts</a>{% endif %} Page {{ drafts_page.number }} of {{ drafts_page.paginator.num_pages }} {% if drafts_page.has_next %}<a href="?drafts_page={{ drafts_page.next_page_number }}">Next drafts</a>{% endif %}</nav>{% endif %}
         <a class="button" href="{% url 'create_discussion' %}">Create a discussion</a>
         <h2>Your classes</h2>

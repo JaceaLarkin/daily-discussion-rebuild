@@ -40,6 +40,10 @@ Remaining:
 - Manual verification: sign in as a teacher, create a class, and note its code. Sign in as a student, use that code on “Join a class,” and confirm the class appears on the student home page. Try the teacher-only URL while signed in as a student and confirm access is denied.
 - Added an owner-scoped class management page. Teachers can deactivate a class, rotate its code, and remove students by marking memberships inactive; records are preserved.
 - Manual verification: open a class from the teacher home page, rotate its code and confirm the old code no longer joins, remove a student and confirm the roster updates, then deactivate the class and confirm it no longer accepts joins.
+- Added permanent deletion for empty classes with a separate confirmation page. Classes with any student membership or discussion assignment remain protected and can be deactivated instead.
+- Manual verification: open an empty class and delete it through the confirmation page; confirm it disappears from the teacher home page. Try the delete URL for a class with a membership or discussion assignment and confirm it redirects without deleting the class.
+- Added confirmed permanent deletion for unassigned draft discussions. Assigned discussions and student response history remain protected; deleting an unused draft also removes its prompt revision history.
+- Manual verification: delete an unassigned draft through the confirmation page and confirm it disappears. Try the delete URL for a scheduled/assigned discussion and confirm it is preserved.
 
 ## Milestone 4: Create and schedule discussions
 

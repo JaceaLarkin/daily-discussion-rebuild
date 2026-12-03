@@ -8,6 +8,7 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
+from django.db.models.deletion import ProtectedError
 from django.db.models import Count, Exists, OuterRef, Prefetch, Q
 from django.http import Http404, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
@@ -148,7 +149,36 @@ def manage_class(request, classroom_id):
     return render(request, "discussion/manage_class.html", {
         "classroom": classroom,
         "memberships": memberships,
+        "can_delete": not classroom.memberships.exists() and not classroom.discussion_assignments.exists(),
     })
+
+
+@teacher_required
+@require_http_methods(["GET", "POST"])
+def delete_class(request, classroom_id):
+    classroom = get_object_or_404(Classroom, pk=classroom_id, owner=request.user)
+    if request.method == "GET":
+        if classroom.memberships.exists() or classroom.discussion_assignments.exists():
+            messages.error(request, "Only empty classes can be permanently deleted. This class has roster or discussion history; deactivate it instead.")
+            return redirect("manage_class", classroom_id=classroom.pk)
+        return render(request, "discussion/delete_class_confirm.html", {"classroom": classroom})
+
+    try:
+        with transaction.atomic():
+            classroom = get_object_or_404(
+                Classroom.objects.select_for_update(), pk=classroom_id, owner=request.user
+            )
+            if classroom.memberships.exists() or classroom.discussion_assignments.exists():
+                messages.error(request, "This class now has roster or discussion history, so it was not deleted. You can deactivate it instead.")
+                return redirect("manage_class", classroom_id=classroom.pk)
+            classroom_name = classroom.name
+            classroom.delete()
+    except ProtectedError:
+        messages.error(request, "This class has linked history and could not be deleted. Deactivate it instead.")
+        return redirect("manage_class", classroom_id=classroom_id)
+
+    messages.success(request, f"{classroom_name} was deleted.")
+    return redirect("home")
 
 
 @student_required
@@ -531,6 +561,34 @@ def edit_discussion(request, discussion_id):
 
 
 @teacher_required
+@require_http_methods(["GET", "POST"])
+def delete_draft_discussion(request, discussion_id):
+    discussion = get_object_or_404(Discussion, pk=discussion_id, created_by=request.user)
+    if request.method == "GET":
+        if discussion.status != Discussion.Status.DRAFT or discussion.assignments.exists():
+            messages.error(request, "Only unassigned draft discussions can be permanently deleted.")
+            return redirect("home")
+        return render(request, "discussion/delete_discussion_confirm.html", {"discussion": discussion})
+
+    try:
+        with transaction.atomic():
+            discussion = get_object_or_404(
+                Discussion.objects.select_for_update(), pk=discussion_id, created_by=request.user
+            )
+            if discussion.status != Discussion.Status.DRAFT or discussion.assignments.exists():
+                messages.error(request, "This discussion is no longer an unassigned draft, so it was not deleted.")
+                return redirect("home")
+            discussion_title = discussion.title
+            discussion.delete()
+    except ProtectedError:
+        messages.error(request, "This discussion has linked history and could not be deleted.")
+        return redirect("home")
+
+    messages.success(request, f"Draft discussion ‘{discussion_title}’ and its prompt versions were deleted.")
+    return redirect("home")
+
+
+@teacher_required
 @require_POST
 def set_discussion_status(request, discussion_id):
     discussion = get_object_or_404(Discussion, pk=discussion_id, created_by=request.user)
@@ -712,7 +770,9 @@ def microsoft_login(request):
         }, status=503)
 
     flow = _msal_app().initiate_auth_code_flow(
-        scopes=["openid", "profile", "email"],
+        # MSAL adds the reserved OIDC scopes (openid, profile, offline_access)
+        # itself; pass only the optional email scope here.
+        scopes=["email"],
         redirect_uri=settings.MICROSOFT_REDIRECT_URI,
     )
     if "error" in flow:

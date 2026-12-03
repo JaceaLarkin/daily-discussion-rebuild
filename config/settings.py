@@ -12,9 +12,14 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 import os
 from pathlib import Path
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Load local development settings from the project root. Existing environment
+# variables take precedence, so deployment settings can override this file.
+load_dotenv(BASE_DIR / '.env')
 
 
 # Quick-start development settings - unsuitable for production
@@ -26,7 +31,7 @@ MICROSOFT_CLIENT_ID = os.environ.get('MICROSOFT_CLIENT_ID', '')
 MICROSOFT_CLIENT_SECRET = os.environ.get('MICROSOFT_CLIENT_SECRET', '')
 MICROSOFT_TENANT_ID = os.environ.get('MICROSOFT_TENANT_ID', '')
 MICROSOFT_REDIRECT_URI = os.environ.get(
-    'MICROSOFT_REDIRECT_URI', 'http://127.0.0.1:8000/auth/callback/'
+    'MICROSOFT_REDIRECT_URI', 'http://localhost:8000/auth/callback/'
 )
 
 # SECURITY WARNING: don't run with debug turned on in production!

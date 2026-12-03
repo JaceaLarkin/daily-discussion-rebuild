@@ -7,6 +7,7 @@
 <p>Current join code: <strong>{{ classroom.join_code }}</strong></p>
 <form method="post">{% csrf_token %}<input type="hidden" name="action" value="rotate_code"><button type="submit">Generate a new join code</button></form>
 {% if classroom.is_active %}<form method="post" style="margin-top:12px">{% csrf_token %}<input type="hidden" name="action" value="deactivate"><button class="danger" type="submit">Deactivate class</button></form>{% endif %}
+{% if can_delete %}<p style="margin-top:24px"><a class="button danger" href="{% url 'delete_class' classroom.pk %}" style="display:inline-block;padding:9px 14px;border-radius:7px;color:white;text-decoration:none;font-weight:650">Delete empty class</a></p>{% else %}<p class="notice" style="margin-top:24px">This class has student memberships or discussion assignments, so it can’t be deleted. You can deactivate it instead.</p>{% endif %}
 <h2>Active roster</h2>
 {% if memberships %}{% for membership in memberships %}<div class="row"><span>{{ membership.student.get_full_name|default:membership.student.email }}</span><form method="post">{% csrf_token %}<input type="hidden" name="action" value="remove_student"><input type="hidden" name="membership_id" value="{{ membership.pk }}"><button class="danger" type="submit">Remove</button></form></div>{% endfor %}{% else %}<p>No active students are enrolled yet.</p>{% endif %}
 <p><a href="{% url 'home' %}">Back to home</a></p></main></body></html>
